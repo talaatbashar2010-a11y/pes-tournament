@@ -1,0 +1,383 @@
+:root {
+  /* ألوان الوضع الليلي (Dark Mode) */
+  --bg-color: #0f172a;
+  --text-color: #f8fafc;
+  --primary-color: #3b82f6;
+  --secondary-color: #8b5cf6;
+  --card-bg: #1e293b;
+  --border-color: #334155;
+  --input-bg: #0f172a;
+  --sidebar-width: 260px;
+  --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="light"] {
+  /* ألوان الوضع النهاري (Light Mode) - حيوية ومريحة للعين */
+  --bg-color: #f0f4f8; 
+  --text-color: #0f172a;
+  --primary-color: #2563eb;
+  --secondary-color: #7c3aed;
+  --card-bg: #ffffff;
+  --border-color: #cbd5e1;
+  --input-bg: #f8fafc;
+  --shadow: 0 10px 25px -5px rgba(50, 50, 93, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  direction: rtl;
+  margin: 0;
+  padding: 0;
+  transition: background-color 0.4s ease, color 0.4s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* تصميم الكروت الحديث (Cards) */
+.card {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow);
+  transition: transform 0.3s ease, background-color 0.4s ease, border-color 0.4s ease;
+}
+
+/* الأزرار المتحركة الاحترافية */
+button {
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  color: white;
+  border: none;
+  padding: 14px 24px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 15px;
+  box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+button:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.5);
+}
+
+button:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+/* ------------- تصميم الاستمارة الحديث (Modern Forms) ------------- */
+.modern-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+  text-align: right;
+}
+
+.modern-form-group label {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text-color);
+  opacity: 0.9;
+}
+
+.modern-input, .modern-select {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-color);
+  background-color: var(--input-bg);
+  color: var(--text-color);
+  font-size: 15px;
+  font-family: inherit;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.modern-input:focus, .modern-select:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+  background-color: var(--card-bg);
+}
+
+/* تخصيص سهم القائمة المنسدلة */
+.modern-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: left 16px center; 
+  background-size: 18px;
+  padding-left: 45px;
+  cursor: pointer;
+}
+
+/* القائمة الجانبية والهيكل */
+.app-container {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: var(--sidebar-width);
+  background-color: var(--card-bg);
+  border-left: 1px solid var(--border-color);
+  padding: 20px;
+  position: fixed;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 1000;
+  transition: transform 0.3s ease;
+}
+
+.sidebar.closed {
+  transform: translateX(100%);
+}
+
+.main-content {
+  margin-right: var(--sidebar-width);
+  padding: 30px;
+  flex-grow: 1;
+  transition: margin-right 0.3s ease;
+}
+
+.main-content.expanded {
+  margin-right: 0;
+}
+
+.mobile-header, .mobile-only-br {
+  display: none;
+}
+
+/* =========================================================
+   📱 إعدادات الموبايل الاحترافية (100% Mobile Responsive)
+   ========================================================= */
+@media (max-width: 768px) {
+  .menu-toggle, .desktop-only {
+    display: none !important;
+  }
+  
+  .mobile-only-br {
+    display: block;
+  }
+
+  /* تحسين الأزرار العامة وحقول الإدخال على الموبايل لتوفير مساحة */
+  button {
+    padding: 10px 16px !important;
+    font-size: 13.5px !important;
+    border-radius: 10px !important;
+  }
+
+  .modern-input, .modern-select {
+    padding: 11px 14px !important;
+    font-size: 14px !important;
+  }
+
+  /* هيدر الموبايل العائم (Glassmorphism) */
+  .mobile-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    background-color: rgba(var(--card-bg), 0.85); 
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-color);
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+  }
+
+  /* تظبيط مساحات الشاشة للموبايل */
+  .main-content {
+    padding: 75px 12px 95px 12px !important; 
+    margin-right: 0 !important;
+  }
+  
+  .card {
+    padding: 16px !important;
+    border-radius: 14px;
+    margin-bottom: 16px !important;
+  }
+
+  /* شريط التنقل السفلي الاحترافي (Bottom Navigation) */
+  .sidebar {
+    position: fixed;
+    bottom: 0;
+    top: auto;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    padding: 8px 4px;
+    border-top: 1px solid var(--border-color);
+    border-left: none;
+    z-index: 1000;
+    transform: none !important;
+    background-color: var(--card-bg);
+    box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+    padding-bottom: calc(8px + env(safe-area-inset-bottom)); 
+  }
+  
+  .sidebar h2, .sidebar hr {
+    display: none; 
+  }
+  
+  .sidebar > div {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 4px !important;
+    width: 100%;
+    padding: 0 4px;
+    box-sizing: border-box;
+  }
+  
+  .sidebar > div a {
+    width: 100%;
+  }
+  
+  .sidebar button {
+    font-size: 10.5px !important;
+    padding: 6px 2px !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    background: transparent !important;
+    color: var(--text-color) !important;
+    box-shadow: none !important;
+    flex: 1;
+    border-radius: 8px !important;
+    width: 100% !important;
+  }
+  
+  .sidebar button:hover, .sidebar button:active {
+    transform: scale(1.05);
+    color: var(--primary-color) !important;
+    background: rgba(59, 130, 246, 0.08) !important; 
+  }
+}
+
+/* =========================================
+   تنسيق الإشعار العصري الهادئ (Latest Notification) 
+   ========================================= */
+.modern-ticker {
+  background-color: var(--card-bg);
+  border-right: 4px solid var(--primary-color);
+  padding: 12px 20px;
+  margin-bottom: 24px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text-color);
+  animation: slideDown 0.4s ease-out;
+}
+
+.ticker-icon {
+  font-size: 18px;
+  animation: gentlePulse 2s infinite;
+}
+
+.ticker-text {
+  flex: 1;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes gentlePulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+/* =========================================
+   إصلاح أبعاد الموبايل ومنع التحرك الجانبي
+   ========================================= */
+html, body {
+  max-width: 100vw;
+  overflow-x: hidden;
+  position: relative;
+}
+
+.app-container, .main-content {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+.card table {
+  max-width: 100%;
+  display: block;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+/* =========================================
+   تصميم كروت اللاعبين (FUT Style) 
+   ========================================= */
+.fut-card {
+  border-radius: 12px;
+  padding: 15px;
+  color: white;
+  text-align: center;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  transition: transform 0.2s ease;
+}
+.fut-card:hover {
+  transform: translateY(-5px) scale(1.02);
+}
+.fut-gold { background: linear-gradient(135deg, #d4af37, #aa7c11); }
+.fut-silver { background: linear-gradient(135deg, #c0c0c0, #7a7a7a); }
+.fut-bronze { background: linear-gradient(135deg, #cd7f32, #8c5322); }
+
+.fut-ovr {
+  font-size: 26px;
+  font-weight: 900;
+  margin-bottom: -5px;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+}
+.fut-name {
+  font-size: 14px;
+  font-weight: bold;
+  border-bottom: 1px solid rgba(255,255,255,0.3);
+  padding-bottom: 5px;
+  width: 100%;
+}
+.fut-stats {
+  display: flex;
+  gap: 15px;
+  font-size: 12px;
+  font-weight: bold;
+  margin-top: 5px;
+}
