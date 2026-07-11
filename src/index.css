@@ -357,7 +357,9 @@ img {
 .fut-card:hover {
   transform: translateY(-5px) scale(1.02);
 }
-.fut-gold { background: linear-gradient(135deg, #d4af37, #aa7c11); }
+.fut-gold { background: linear-gradient(135deg, #00c6ff, #0072ff);
+  box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3);
+}
 .fut-silver { background: linear-gradient(135deg, #c0c0c0, #7a7a7a); }
 .fut-bronze { background: linear-gradient(135deg, #cd7f32, #8c5322); }
 

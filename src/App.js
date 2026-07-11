@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
-import { signInWithPopup, onAuthStateChanged, signOut } from "firebase/auth";
+import { signInWithPopup, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "firebase/auth";
 import { doc, onSnapshot, collection, query, orderBy, limit } from "firebase/firestore";
 import { auth, provider, db } from './firebase';
 import TournamentPanel from './TournamentPanel';
@@ -18,7 +18,28 @@ function App() {
   
   // حفظ أحدث إشعار واحد فقط بدلاً من قائمة للأخبار
   const [latestNotification, setLatestNotification] = useState("");
+// متغيرات الإيميل والباسورد
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [isSignUp, setIsSignUp] = useState(false);
 
+  // دالة تسجيل الدخول وإنشاء الحساب بالإيميل
+  const handleEmailAuth = (e) => {
+    e.preventDefault();
+    if (isSignUp) {
+      createUserWithEmailAndPassword(auth, email, password)
+        .then(() => {
+          setEmail(''); setPassword('');
+        })
+        .catch((error) => toast.error("حدث خطأ: قد يكون الإيميل مستخدم أو كلمة المرور ضعيفة"));
+    } else {
+      signInWithEmailAndPassword(auth, email, password)
+        .then(() => {
+          setEmail(''); setPassword('');
+        })
+        .catch((error) => toast.error("تأكد من صحة البريد الإلكتروني وكلمة المرور"));
+    }
+  };
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('theme', theme);
@@ -109,12 +130,47 @@ function App() {
             </div>
           )}
 
-          {!user ? (
-            <div className="card" style={{ textAlign: 'center', marginTop: '100px', maxWidth: '500px', margin: '100px auto' }}>
+     {!user ? (
+            <div className="card" style={{ textAlign: 'center', maxWidth: '400px', margin: '60px auto' }}>
               <h2>🔥 أهلاً بك في منصة صعود التشكيلة</h2>
-              <p>سجل دخولك الآن لتتمكن من الانضمام والمشاركة ومتابعة المباريات.</p>
-              <button onClick={loginWithGoogle} style={{ fontSize: '18px', padding: '15px 40px', marginTop: '15px' }}>
-                🚀 تسجيل الدخول الفوري
+              <p style={{ color: 'gray', fontSize: '14px' }}>سجل دخولك للمشاركة في البطولة ومتابعة النتائج</p>
+              
+              {/* فورم الإيميل والباسورد */}
+              <form onSubmit={handleEmailAuth} style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '20px' }}>
+                <input 
+                  type="email" 
+                  placeholder="البريد الإلكتروني" 
+                  className="modern-input" 
+                  value={email} 
+                  onChange={(e) => setEmail(e.target.value)} 
+                  required 
+                />
+                <input 
+                  type="password" 
+                  placeholder="كلمة المرور (6 أحرف على الأقل)" 
+                  className="modern-input" 
+                  value={password} 
+                  onChange={(e) => setPassword(e.target.value)} 
+                  required 
+                  minLength="6"
+                />
+                <button type="submit" style={{ width: '100%', background: 'var(--primary-color)' }}>
+                  {isSignUp ? '✨ إنشاء حساب جديد' : '🔑 تسجيل الدخول'}
+                </button>
+              </form>
+
+              <p 
+                style={{ cursor: 'pointer', color: 'var(--secondary-color)', fontSize: '13px', marginTop: '15px', fontWeight: 'bold' }} 
+                onClick={() => setIsSignUp(!isSignUp)}
+              >
+                {isSignUp ? 'لديك حساب بالفعل؟ سجل دخولك من هنا' : 'ليس لديك حساب؟ أنشئ حساباً جديداً'}
+              </p>
+
+              <hr style={{ margin: '20px 0', borderColor: 'var(--border-color)' }} />
+              
+              {/* زرار جوجل كبديل سريع */}
+              <button onClick={loginWithGoogle} style={{ width: '100%', background: '#ef4444', display: 'flex', justifyContent: 'center', gap: '10px' }}>
+                <span>🚀</span> الدخول السريع بحساب جوجل
               </button>
             </div>
           ) : (
