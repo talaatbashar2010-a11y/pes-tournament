@@ -7,7 +7,7 @@ import TournamentPanel from './TournamentPanel';
 import AdminPanel from './AdminPanel';
 import About from './About';
 import Matches from './Matches'; 
-import { Toaster } from 'react-hot-toast';
+import { Toaster, toast } from 'react-hot-toast';
 import './index.css';
 
 function App() {
