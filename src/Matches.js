@@ -17,8 +17,6 @@ export default function Matches({ user, tournament }) {
   const [penalties1, setPenalties1] = useState('');
   const [penalties2, setPenalties2] = useState('');
 
-  const [scorers1, setScorers1] = useState('');
-  const [scorers2, setScorers2] = useState('');
 
   const [imageFile, setImageFile] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -100,8 +98,6 @@ export default function Matches({ user, tournament }) {
         score2: s2,
         penalties1: penalties1 !== '' ? Number(penalties1) : null,
         penalties2: penalties2 !== '' ? Number(penalties2) : null,
-        scorers1: scorers1.trim() || 'لا يوجد',
-        scorers2: scorers2.trim() || 'لا يوجد',
         screenshot: screenshotUrl,
         status: finalStatus,
         submittedBy: user.uid
@@ -154,8 +150,6 @@ export default function Matches({ user, tournament }) {
       setScore2('');
       setPenalties1('');
       setPenalties2('');
-      setScorers1('');
-      setScorers2('');
     } catch (err) {
       toast.error("حدث خطأ أثناء حفظ النتيجة، حاول مجدداً.");
     }
@@ -319,18 +313,6 @@ export default function Matches({ user, tournament }) {
         {match.penalties1 !== null && match.penalties1 !== undefined && (
           <div style={{ textAlign: 'center', fontSize: '13px', color: '#f59e0b', marginTop: '10px', fontWeight: 'bold' }}>
             (حُسمت بركلات الترجيح: {match.penalties1} - {match.penalties2})
-          </div>
-        )}
-
-        {match.status === 'completed' && (match.scorers1 || match.scorers2) && (
-          <div style={{ marginTop: '10px', padding: '8px 12px', background: 'rgba(0,0,0,0.02)', borderRadius: '6px', fontSize: '13px', borderRight: '3px solid var(--primary-color)' }}>
-            ⚽ <strong>مسجلو الأهداف:</strong>
-            <div style={{ marginTop: '3px' }}>
-              • {match.player1.realName}: <span style={{ color: 'var(--primary-color)' }}>{match.scorers1 || 'لا يوجد'}</span>
-            </div>
-            <div>
-              • {match.player2.realName}: <span style={{ color: 'var(--primary-color)' }}>{match.scorers2 || 'لا يوجد'}</span>
-            </div>
           </div>
         )}
 
