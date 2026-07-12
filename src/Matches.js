@@ -378,11 +378,6 @@ export default function Matches({ user, tournament }) {
                 <input type="number" placeholder="ركلات ترجيح الضيف" required value={penalties2} onChange={e => setPenalties2(e.target.value)} style={{ flex: 1, textAlign: 'center', borderColor: '#f59e0b' }} />
               </div>
             )}
-            
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '10px' }}>
-              <input type="text" placeholder="من سجل أهداف اللاعب الأول؟ (مثال: محمد 2, أحمد 1)" value={scorers1} onChange={e => setScorers1(e.target.value)} style={{ fontSize: '13px' }} />
-              <input type="text" placeholder="من سجل أهداف اللاعب الثاني؟ (مثال: علي 1)" value={scorers2} onChange={e => setScorers2(e.target.value)} style={{ fontSize: '13px' }} />
-            </div>
 
             <input type="file" accept="image/*" required={!isAdmin} onChange={e => setImageFile(e.target.files[0])} style={{ marginBottom: '10px', width: '100%' }} />
             {isAdmin && <p style={{ fontSize: '12px', color: '#64748b', margin: '0 0 10px 0' }}>💡 السكرين شوت اختيارية للمدير العام.</p>}
