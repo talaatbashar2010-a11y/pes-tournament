@@ -14,7 +14,7 @@ function App() {
   const [user, setUser] = useState(null);
   const [theme, setTheme] = useState(localStorage.getItem('theme') || 'dark');
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  const [tournament, setTournament] = useState({ name: "صعود التشكيلة", status: "registration" });
+  const [tournament, setTournament] = useState({ name: "جاري التحميل...", status: "loading" });
   
   // حفظ أحدث إشعار واحد فقط بدلاً من قائمة للأخبار
   const [latestNotification, setLatestNotification] = useState("");
@@ -48,12 +48,20 @@ function App() {
       setUser(currentUser);
     });
 
-    const unsubscribeTournament = onSnapshot(doc(db, "settings", "current_tournament"), (docSnap) => {
-      if (docSnap.exists()) {
-        setTournament(docSnap.data());
-      }
-    });
-
+    const unsubscribeTournament = onSnapshot(
+  doc(db, "settings", "current_tournament"),
+  (docSnap) => {
+    if (docSnap.exists()) {
+      setTournament(docSnap.data());
+      console.log("✅ تم جلب بيانات البطولة بنجاح:", docSnap.data());
+    } else {
+      console.warn("⚠️ المستند current_tournament غير موجود أو مكتوب بشكل خاطئ في فايربيز!");
+    }
+  },
+  (error) => {
+    console.error("❌ تم منعك من قراءة البيانات من فايربيز! السبب:", error.message);
+  }
+);
     // جلب أحدث إشعار واحد فقط ليكون الإشعار العصري
     const qNotifs = query(collection(db, "notifications"), orderBy("time", "desc"), limit(1));
     const unsubscribeNotifs = onSnapshot(qNotifs, (snap) => {
@@ -67,7 +75,7 @@ function App() {
       unsubscribeTournament();
       unsubscribeNotifs();
     };
-  }, [theme]);
+  }, []);
 
   const toggleTheme = () => setTheme(theme === 'light' ? 'dark' : 'light');
   const loginWithGoogle = () => signInWithPopup(auth, provider).catch(console.error);
