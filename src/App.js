@@ -142,20 +142,6 @@ function App() {
             </button>
             
             <hr className="desktop-only" style={{ borderColor: 'var(--border-color)', margin: '15px 0' }} />
-            
-            <button className="desktop-only" onClick={toggleTheme} style={{ width: '100%' }}>
-              {theme === 'light' ? '🌙 الوضع الليلي' : '☀️ الوضع النهاري'}
-            </button>
-
-            {user ? (
-              <button className="desktop-only" onClick={() => signOut(auth)} style={{ width: '100%', background: '#ef4444' }}>
-                🚪 خروج
-              </button>
-            ) : (
-              <button className="desktop-only" onClick={loginWithGoogle} style={{ width: '100%', background: '#10b981' }}>
-                🔑 دخول بجوجل
-              </button>
-            )}
           </div>
         </nav>
 
@@ -170,7 +156,6 @@ function App() {
                   ℹ️ عن المنصة
                 </button>
               </Link>
-              
               <button onClick={() => { toggleTheme(); setIsMoreMenuOpen(false); }} style={{ width: '100%', marginBottom: '12px', background: 'var(--primary-color)' }}>
                 {theme === 'light' ? '🌙 تفعيل الوضع الليلي' : '☀️ تفعيل الوضع النهاري'}
               </button>
