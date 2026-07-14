@@ -12,7 +12,7 @@
 }
 
 [data-theme="light"] {
-  /* ألوان الوضع النهاري (Light Mode) - حيوية ومريحة للعين */
+  /* ألوان الوضع النهاري (Light Mode) */
   --bg-color: #f0f4f8; 
   --text-color: #0f172a;
   --primary-color: #2563eb;
@@ -163,58 +163,95 @@ button:active {
    📱 إعدادات الموبايل الاحترافية (100% Mobile Responsive)
    ========================================================= */
 @media (max-width: 768px) {
-  /* إخفاء العناصر الخاصة بالديسكتوب عشان ما تبوظش شريط التنقل السفلي */
+  /* إخفاء العناصر الخاصة بالديسكتوب */
   .desktop-only {
     display: none !important;
   }
 
-  /* 1. إظهار هيدر الموبايل العلوي وتنسيقه */
+  /* 1. تثبيت الهيدر العلوي */
   .mobile-header {
     display: flex !important;
     align-items: center;
     justify-content: space-between;
-    padding: 8px 14px !important;
-    min-height: 48px;
+    padding: 10px 15px !important;
+    min-height: 55px;
+    background-color: var(--card-bg);
+    position: fixed; /* تثبيت في الأعلى */
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    border-bottom: 1px solid var(--border-color);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
   }
   
   .mobile-header h2 {
-    font-size: 15px !important;
+    font-size: 16px !important;
+    margin: 0;
   }
 
-  /* 2. تقليل المسافات الفارغة أعلى وأسفل المحتوى الرئيسي */
-  .main-content {
-    padding: 56px 8px 64px 8px !important; 
-  }
-
-  /* 3. تنحيف شريط التنقل السفلي (Bottom Nav) */
+  /* 2. حل مشكلة توقف الصفحة عن النزول (تثبيت البار في الأسفل فقط) */
   .sidebar {
-    padding: 4px 4px calc(4px + env(safe-area-inset-bottom)) 4px !important;
-    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+    position: fixed !important;
+    top: auto !important; /* فك التثبيت من الأعلى */
+    bottom: 0 !important; /* تثبيت في الأسفل فقط */
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom)) 4px !important;
+    background-color: var(--card-bg) !important;
+    border-left: none !important;
+    border-top: 1px solid var(--border-color) !important;
+    transform: none !important; 
+    z-index: 1000 !important;
+    box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.1) !important;
   }
 
-  /* 4. حل مشكلة السطر المزدوج: جعل الشبكة 5 أعمدة بدلاً من 4 */
+  /* 3. جعل الشبكة 5 أعمدة لأزرار الشريط السفلي */
   .sidebar > div {
     display: grid !important;
     grid-template-columns: repeat(5, 1fr) !important; 
-    gap: 2px !important;
+    gap: 4px !important;
     width: 100%;
     padding: 0;
   }
 
-  /* 5. تصغير حجم الأزرار السفلية وضغط الارتفاع */
-  .sidebar button {
-    font-size: 10px !important;
-    padding: 4px 2px !important;
-    gap: 2px !important;
-    border-radius: 6px !important;
-    min-height: 44px;
-    border: none !important; 
+  /* إزالة تأثير الخطوط من الروابط */
+  .sidebar a {
+    display: block;
+    text-decoration: none;
   }
 
-  /* التحكم في حجم أيقونات التنقل السفلية */
+  /* 4. تظبيط أزرار الموبايل ليكون أيقونة فوق وكلمة تحت */
+  .sidebar button {
+    font-size: 11px !important;
+    padding: 8px 2px !important;
+    border-radius: 8px !important;
+    min-height: 55px !important;
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important; /* بيخلي الأيقونة فوق الكلمة */
+    align-items: center !important;
+    justify-content: center !important;
+    background: transparent !important; /* إلغاء الخلفية الملونة لشكل تطبيق أنيق */
+    color: var(--text-color) !important; /* أخذ لون النص العادي */
+    box-shadow: none !important;
+    gap: 4px !important;
+  }
+
   .sidebar button span.nav-icon {
-    font-size: 16px !important;
+    font-size: 20px !important;
     line-height: 1;
+    margin-bottom: 2px;
+  }
+
+  /* 5. إفساح المجال للمحتوى عشان الشاشة ما تتغطاش وتقدر تعمل Scroll */
+  .main-content {
+    padding: 80px 10px 90px 10px !important; /* مساحة علوية للهيدر وسفلية للبار */
+    margin-right: 0 !important; 
+    width: 100% !important;
+    box-sizing: border-box;
   }
 }
 
@@ -282,6 +319,7 @@ img {
   max-width: 100%;
   height: auto;
 }
+
 /* =========================================
    تصميم كروت اللاعبين (FUT Style) 
    ========================================= */
