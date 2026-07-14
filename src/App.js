@@ -9,6 +9,7 @@ import About from './About';
 import Matches from './Matches'; 
 import { Toaster, toast } from 'react-hot-toast';
 import './index.css';
+import Friendlies from './Friendlies';
 
 function App() {
   const [user, setUser] = useState(null);
@@ -105,10 +106,10 @@ function App() {
           <h2 className="desktop-only" style={{ fontSize: '20px', marginBottom: '30px', textAlign: 'center' }}>🏆 إدارة البطولات</h2>
           
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <Link to="/"><button style={{ width: '100%', fontSize: '12px' }}>🏠<br className="mobile-only-br" />الرئيسية</button></Link>
-            <Link to="/matches"><button style={{ width: '100%', fontSize: '12px' }}>⚔️<br className="mobile-only-br" />المباريات</button></Link>
-            <Link to="/admin"><button style={{ width: '100%', fontSize: '12px' }}>🛠️<br className="mobile-only-br" />الإدارة</button></Link>
-            <Link to="/about"><button style={{ width: '100%', fontSize: '12px' }}>ℹ️<br className="mobile-only-br" />عنا</button></Link>
+          <Link to="/"><button style={{ width: '100%', fontSize: '12px' }}>🏠<br className="mobile-only-br" />الرئيسية</button></Link>
+           <Link to="/matches"><button style={{ width: '100%', fontSize: '12px' }}>⚔️<br className="mobile-only-br" />المباريات</button></Link>
+           <Link to="/friendlies"><button style={{ width: '100%', fontSize: '12px', background: 'transparent', color: 'var(--text-color)', border: '1px solid #8b5cf6' }}>🤝<br className="mobile-only-br" />الوديات</button></Link>
+           <Link to="/admin"><button style={{ width: '100%', fontSize: '12px' }}>🛠️<br className="mobile-only-br" />الإدارة</button></Link>
             
             <hr className="desktop-only" style={{ borderColor: 'var(--border-color)', margin: '15px 0' }} />
             
@@ -183,11 +184,12 @@ function App() {
             </div>
           ) : (
             <Routes>
-              <Route path="/" element={<TournamentPanel user={user} tournament={tournament} />} />
-              <Route path="/matches" element={<Matches user={user} tournament={tournament} />} />
-              <Route path="/admin" element={<AdminPanel user={user} tournament={tournament} />} />
-              <Route path="/about" element={<About tournament={tournament} />} />
-            </Routes>
+  <Route path="/" element={<TournamentPanel user={user} tournament={tournament} />} />
+  <Route path="/matches" element={<Matches user={user} tournament={tournament} />} />
+  <Route path="/friendlies" element={<Friendlies user={user} />} />
+  <Route path="/admin" element={<AdminPanel user={user} tournament={tournament} />} />
+  <Route path="/about" element={<About tournament={tournament} />} />
+</Routes>
           )}
         </main>
       </div>
