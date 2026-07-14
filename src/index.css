@@ -163,8 +163,16 @@ button:active {
    📱 إعدادات الموبايل الاحترافية (100% Mobile Responsive)
    ========================================================= */
 @media (max-width: 768px) {
-  /* 1. تنحيف هيدر الموبايل العلوي وتقليل ارتفاعه */
+  /* إخفاء العناصر الخاصة بالديسكتوب عشان ما تبوظش شريط التنقل السفلي */
+  .desktop-only {
+    display: none !important;
+  }
+
+  /* 1. إظهار هيدر الموبايل العلوي وتنسيقه */
   .mobile-header {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
     padding: 8px 14px !important;
     min-height: 48px;
   }
@@ -175,7 +183,7 @@ button:active {
 
   /* 2. تقليل المسافات الفارغة أعلى وأسفل المحتوى الرئيسي */
   .main-content {
-    padding: 56px 8px 64px 8px !important; /* تم تقليلها من 75px و 95px */
+    padding: 56px 8px 64px 8px !important; 
   }
 
   /* 3. تنحيف شريط التنقل السفلي (Bottom Nav) */
@@ -187,7 +195,7 @@ button:active {
   /* 4. حل مشكلة السطر المزدوج: جعل الشبكة 5 أعمدة بدلاً من 4 */
   .sidebar > div {
     display: grid !important;
-    grid-template-columns: repeat(5, 1fr) !important; /* تغيير حيوي لاستيعاب زر "عنا" في نفس السطر */
+    grid-template-columns: repeat(5, 1fr) !important; 
     gap: 2px !important;
     width: 100%;
     padding: 0;
@@ -200,7 +208,7 @@ button:active {
     gap: 2px !important;
     border-radius: 6px !important;
     min-height: 44px;
-    border: none !important; /* إزالة إطار زر الوديات لمنع تفاوت الارتفاع */
+    border: none !important; 
   }
 
   /* التحكم في حجم أيقونات التنقل السفلية */
