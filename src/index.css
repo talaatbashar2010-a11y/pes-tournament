@@ -159,24 +159,30 @@ button:active {
   display: none;
 }
 
+/* إخفاء أزرار الموبايل في وضع الديسكتوب */
+@media (min-width: 769px) {
+  .mobile-only {
+    display: none !important;
+  }
+}
+
 /* =========================================================
    📱 إعدادات الموبايل الاحترافية (100% Mobile Responsive)
    ========================================================= */
 @media (max-width: 768px) {
-  /* إخفاء العناصر الخاصة بالديسكتوب */
-  .desktop-only {
-    display: none !important;
-  }
+  /* إخفاء العناصر الخاصة بالديسكتوب وإظهار الخاصة بالموبايل */
+  .desktop-only { display: none !important; }
+  .mobile-only { display: flex !important; }
 
   /* 1. تثبيت الهيدر العلوي */
   .mobile-header {
     display: flex !important;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     padding: 10px 15px !important;
     min-height: 55px;
     background-color: var(--card-bg);
-    position: fixed; /* تثبيت في الأعلى */
+    position: fixed;
     top: 0;
     left: 0;
     right: 0;
@@ -190,26 +196,27 @@ button:active {
     margin: 0;
   }
 
-  /* 2. حل مشكلة توقف الصفحة عن النزول (تثبيت البار في الأسفل فقط) */
+  /* 2. تحويل الشريط السفلي لـ Floating Bar (شريط عائم أنيق) */
   .sidebar {
     position: fixed !important;
-    top: auto !important; /* فك التثبيت من الأعلى */
-    bottom: 0 !important; /* تثبيت في الأسفل فقط */
-    left: 0 !important;
-    right: 0 !important;
-    width: 100% !important;
+    top: auto !important; 
+    bottom: 20px !important; /* مرفوع قليلاً عن الأسفل */
+    left: 15px !important; /* مسافة من اليسار */
+    right: 15px !important; /* مسافة من اليمين */
+    width: auto !important;
     height: auto !important;
-    padding: 6px 4px calc(6px + env(safe-area-inset-bottom)) 4px !important;
+    padding: 8px !important;
     background-color: var(--card-bg) !important;
     border-left: none !important;
-    border-top: 1px solid var(--border-color) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 20px !important; /* حواف دائرية */
     transform: none !important; 
     z-index: 1000 !important;
-    box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.1) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4) !important;
   }
 
-  /* 3. جعل الشبكة 5 أعمدة لأزرار الشريط السفلي */
-  .sidebar > div {
+  /* 3. جعل الشبكة 5 أعمدة فقط */
+  .nav-links-container {
     display: grid !important;
     grid-template-columns: repeat(5, 1fr) !important; 
     gap: 4px !important;
@@ -217,41 +224,68 @@ button:active {
     padding: 0;
   }
 
-  /* إزالة تأثير الخطوط من الروابط */
   .sidebar a {
     display: block;
     text-decoration: none;
   }
 
-  /* 4. تظبيط أزرار الموبايل ليكون أيقونة فوق وكلمة تحت */
+  /* 4. تنسيق أزرار الموبايل لتبدو كتطبيق أصلي (أيقونة ثم نص) */
   .sidebar button {
-    font-size: 11px !important;
-    padding: 8px 2px !important;
-    border-radius: 8px !important;
-    min-height: 55px !important;
+    font-size: 10px !important;
+    padding: 5px 2px !important;
+    border-radius: 12px !important;
+    min-height: 50px !important;
     width: 100% !important;
     display: flex !important;
-    flex-direction: column !important; /* بيخلي الأيقونة فوق الكلمة */
+    flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
-    background: transparent !important; /* إلغاء الخلفية الملونة لشكل تطبيق أنيق */
-    color: var(--text-color) !important; /* أخذ لون النص العادي */
+    background: transparent !important; 
+    color: var(--text-color) !important; 
     box-shadow: none !important;
+    border: none !important;
     gap: 4px !important;
   }
 
   .sidebar button span.nav-icon {
-    font-size: 20px !important;
+    font-size: 22px !important;
     line-height: 1;
     margin-bottom: 2px;
   }
 
-  /* 5. إفساح المجال للمحتوى عشان الشاشة ما تتغطاش وتقدر تعمل Scroll */
+  /* 5. إفساح المجال للمحتوى في الخلفية */
   .main-content {
-    padding: 80px 10px 90px 10px !important; /* مساحة علوية للهيدر وسفلية للبار */
+    padding: 80px 10px 110px 10px !important; /* مساحة علوية ومساحة سفلية إضافية للشريط العائم */
     margin-right: 0 !important; 
     width: 100% !important;
     box-sizing: border-box;
+  }
+
+  /* 6. تصميم القائمة المنبثقة (Bottom Sheet) "المزيد" */
+  .mobile-more-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 1100;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    backdrop-filter: blur(4px);
+  }
+
+  .mobile-more-content {
+    background: var(--card-bg);
+    border-top-left-radius: 24px;
+    border-top-right-radius: 24px;
+    padding: 24px;
+    animation: slideUpMenu 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border-top: 1px solid var(--border-color);
+    box-shadow: 0 -5px 25px rgba(0,0,0,0.2);
+  }
+
+  @keyframes slideUpMenu {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
   }
 }
 
