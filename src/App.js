@@ -86,7 +86,6 @@ function App() {
 
   const toggleTheme = () => setTheme(theme === 'light' ? 'dark' : 'light');
   const loginWithGoogle = () => signInWithPopup(auth, provider).catch(console.error);
-
   return (
     <Router>
       <Toaster position="top-center" reverseOrder={false} />

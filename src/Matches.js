@@ -28,6 +28,17 @@ export default function Matches({ user, tournament }) {
 
   const [activeGroupTab, setActiveGroupTab] = useState('all');
 
+const [winners, setWinners] = useState(null);
+
+useEffect(() => {
+  const unsubWinners = onSnapshot(doc(db, "settings", "official_winners"), (docSnap) => {
+    if (docSnap.exists()) {
+      setWinners(docSnap.data());
+    }
+  });
+  return () => unsubWinners();
+}, []);
+
   useEffect(() => {
     const unsubscribeMatches = onSnapshot(collection(db, "matches"), (snapshot) => {
       setAllMatches(snapshot.docs.map(d => ({ id: d.id, ...d.data() })));
@@ -522,7 +533,95 @@ export default function Matches({ user, tournament }) {
             )}
           </div>
         </div>
+         )}
+        {winners && (winners.champion || winners.secondPlace || winners.thirdPlace) && (
+  <div className="card" style={{ 
+    background: 'linear-gradient(135deg, #1e1b4b, #311042)', 
+    border: '2px solid #fbbf24', 
+    borderRadius: '16px', 
+    padding: '25px', 
+    textAlign: 'center',
+    marginBottom: '30px',
+    boxShadow: '0 10px 30px rgba(251, 191, 36, 0.15)'
+  }}>
+    <h2 style={{ color: '#fbbf24', marginBottom: '20px', fontSize: '26px' }}>🏆 لوحة شرف أبطال الموسم 🏆</h2>
+    
+    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-end', gap: '20px', marginTop: '30px', minHeight: '180px' }}>
+      
+      {/* المركز الثاني */}
+      {winners.secondPlace && (
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <div style={{ fontWeight: 'bold', fontSize: '15px', color: '#cbd5e1', marginBottom: '8px' }}>
+            🥈 {winners.secondPlace.realName}
+          </div>
+          <div style={{ 
+            background: '#94a3b8', 
+            width: '80px', 
+            height: '100px', 
+            borderRadius: '8px 8px 0 0',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: '24px',
+            fontWeight: 'bold',
+            color: '#1e293b'
+          }}>
+            2
+          </div>
+        </div>
       )}
+
+      {/* البطل - المركز الأول */}
+      {winners.champion && (
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <div style={{ fontSize: '30px', marginBottom: '5px' }}>👑</div>
+          <div style={{ fontWeight: 'bold', fontSize: '18px', color: '#fbbf24', marginBottom: '8px' }}>
+            🥇 {winners.champion.realName}
+          </div>
+          <div style={{ 
+            background: 'linear-gradient(to top, #f59e0b, #fef08a)', 
+            width: '100px', 
+            height: '140px', 
+            borderRadius: '8px 8px 0 0',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: '32px',
+            fontWeight: 'bold',
+            color: '#78350f',
+            boxShadow: '0 0 20px rgba(245, 158, 11, 0.5)'
+          }}>
+            1
+          </div>
+        </div>
+      )}
+
+      {/* المركز الثالث */}
+      {winners.thirdPlace && (
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <div style={{ fontWeight: 'bold', fontSize: '14px', color: '#b45309', marginBottom: '8px' }}>
+            🥉 {winners.thirdPlace.realName}
+          </div>
+          <div style={{ 
+            background: '#cd7f32', // لون برونزي دافئ
+            width: '80px', 
+            height: '70px', 
+            borderRadius: '8px 8px 0 0',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: '20px',
+            fontWeight: 'bold',
+            color: '#fff'
+          }}>
+            3
+          </div>
+        </div>
+      )}
+
+    </div>
+  </div>
+)}
 
       {tournament?.status === 'groups' && (
         <>
