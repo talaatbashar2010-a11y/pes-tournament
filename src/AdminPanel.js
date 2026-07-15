@@ -373,13 +373,19 @@ const getGroupTopTwo = (groupName) => {
   };
 };
 
-// 2. دالة توليد مباريات ربع النهائي وتوزيع اللاعبين في المسارين تلقائياً
+// 2. دالة توليد مباريات الأدوار الإقصائية وتوزيع اللاعبين ديناميكياً
 const startKnockoutStage = async () => {
-  const groups = ['A', 'B', 'C', 'D'];
+  // تحديد المجموعات الفعلية التي تحتوي على لاعبين مسجلين
+  const activeGroups = [...new Set(players.filter(p => p.group).map(p => p.group))].sort();
+  
+  if (activeGroups.length === 0) {
+    return toast.error("لا يوجد لاعبين موزعون على مجموعات حالياً!");
+  }
+
   const qualified = {};
 
-  // استخراج المتأهلين
-  for (const g of groups) {
+  // استخراج المتأهلين من المجموعات النشطة فقط
+  for (const g of activeGroups) {
     const { first, second } = getGroupTopTwo(g);
     if (!first || !second) {
       toast.error(`المجموعة ${g} لا تحتوي على لاعبين كافيين للتأهل (تحتاج لاعبين على الأقل)!`);
@@ -388,18 +394,32 @@ const startKnockoutStage = async () => {
     qualified[g] = { first, second };
   }
 
-  // توزيع الجهات (اليمين واليسار)
-  const matchups = [
-    // المسار الأول (الجهة اليمنى) -> الفائزين يتأهلون لنصف النهائي S1
-    { id: 'Q1', p1: qualified['A'].first, p2: qualified['B'].second, next: 'S1', round: 'ربع النهائي' },
-    { id: 'Q2', p1: qualified['C'].first, p2: qualified['D'].second, next: 'S1', round: 'ربع النهائي' },
-    // المسار الثاني (الجهة اليسرى) -> الفائزين يتأهلون لنصف النهائي S2
-    { id: 'Q3', p1: qualified['B'].first, p2: qualified['A'].second, next: 'S2', round: 'ربع النهائي' },
-    { id: 'Q4', p1: qualified['D'].first, p2: qualified['C'].second, next: 'S2', round: 'ربع النهائي' },
-  ];
-
   const batch = writeBatch(db);
+  let matchups = [];
 
+  // سيناريو مجموعتين فقط (مثال: A و B) -> تأهل مباشر إلى نصف النهائي
+  if (activeGroups.length === 2) {
+    const [g1, g2] = activeGroups;
+    matchups = [
+      { id: 'S1', p1: qualified[g1].first, p2: qualified[g2].second, next: 'Final', round: 'نصف النهائي' },
+      { id: 'S2', p1: qualified[g2].first, p2: qualified[g1].second, next: 'Final', round: 'نصف النهائي' }
+    ];
+  } 
+  // سيناريو 4 مجموعات (A, B, C, D) -> ربع النهائي التقليدي
+  else if (activeGroups.length === 4) {
+    const [g1, g2, g3, g4] = activeGroups;
+    matchups = [
+      { id: 'Q1', p1: qualified[g1].first, p2: qualified[g2].second, next: 'S1', round: 'ربع النهائي' },
+      { id: 'Q2', p1: qualified[g3].first, p2: qualified[g4].second, next: 'S1', round: 'ربع النهائي' },
+      { id: 'Q3', p1: qualified[g2].first, p2: qualified[g1].second, next: 'S2', round: 'ربع النهائي' },
+      { id: 'Q4', p1: qualified[g4].first, p2: qualified[g3].second, next: 'S2', round: 'ربع النهائي' }
+    ];
+  } 
+  else {
+    return toast.error("النظام يدعم حالياً إما مجموعتين (نصف نهائي مباشر) أو 4 مجموعات لضمان توازن شجرة الأدوار.");
+  }
+
+  // إضافة مباريات الأدوار الإقصائية إلى الـ Batch
   matchups.forEach(m => {
     const matchRef = doc(collection(db, "matches"));
     batch.set(matchRef, {
@@ -418,12 +438,17 @@ const startKnockoutStage = async () => {
     });
   });
 
+  // تحديث حالة البطولة العامة إلى 'knockout' لتظهر المباريات فوراً في الصفحة
+  const tourRef = doc(db, "settings", "current_tournament");
+  batch.update(tourRef, { status: 'knockout' });
+
   try {
     await batch.commit();
-    toast.success("🏆 تم إطلاق أدوار خروج المغلوب الرسمية وتوزيع اللاعبين بنجاح!");
+    await pushNotification("⚔️ بدأت الآن مرحلة خروج المغلوب الحاسمة وتم توزيع اللاعبين!");
+    toast.success("🏆 تم إطلاق أدوار خروج المغلوب بنجاح وتحويل حالة البطولة!");
   } catch (err) {
     console.error(err);
-    toast.error("حدث خطأ أثناء توليد البطولة.");
+    toast.error("حدث خطأ أثناء حفظ المباريات في قاعدة البيانات.");
   }
 };
 
