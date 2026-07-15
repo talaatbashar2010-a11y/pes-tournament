@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { db } from './firebase';
-import { collection, onSnapshot, doc, writeBatch, getDocs, setDoc, updateDoc, addDoc } from 'firebase/firestore';
+import { collection, onSnapshot, doc, writeBatch, getDocs, setDoc, updateDoc, addDoc, query, where } from 'firebase/firestore';
 import toast from 'react-hot-toast';
 
 export default function AdminPanel({ user, tournament }) {
