@@ -609,7 +609,7 @@ const advanceWinner = async (completedMatch, winner, loser) => {
       <div className="card" style={{ borderTop: '4px solid #ef4444' }}>
         <h2>⚙️ الإدارة الرئيسية والتحكم في البطولة</h2>
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-          {tournament?.status === 'registration' && (
+           {tournament?.status && tournament.status !== 'registration'&& (
            <>
              <button onClick={handleDrawGroups} style={{ background: '#8b5cf6', flex: '1 1 200px' }}>
                 🎲 سحب القرعة الآلية وتوزيع المجموعات
