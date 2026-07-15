@@ -111,12 +111,6 @@ export default function AdminPanel({ user, tournament }) {
     }
   };
   
-  const handleStartKnockout = async () => {
-    if(!window.confirm("هل أنت متأكد من إنهاء المجموعات وبدء مرحلة خروج المغلوب؟")) return;
-    await updateDoc(doc(db, "settings", "current_tournament"), { status: 'knockout' });
-    await pushNotification("⚔️ انتهت المجموعات وبدأت الآن مرحلة خروج المغلوب الحارقة!");
-    toast.success("تم الانتقال لمرحلة خروج المغلوب بنجاح!");
-  };
 
   const handleCancelTournament = async () => {
     const confirmCancel = window.prompt('اكتب "تأكيد" لحذف جميع اللاعبين والمباريات وتصفير النظام وبدء موسم جديد:');
@@ -618,11 +612,11 @@ const advanceWinner = async (completedMatch, winner, loser) => {
              </button>
            </>
           )}
-          {tournament?.status === 'groups' && (
-            <button onClick={handleStartKnockout} style={{ background: '#f59e0b', flex: '1 1 200px' }}>
-              ⚔️ إنهاء المجموعات وبدء خروج المغلوب
-            </button>
-          )}
+        {tournament?.status === 'groups' && (
+  <button onClick={startKnockoutStage} style={{ background: '#f59e0b', flex: '1 1 200px' }}>
+    ⚔️ إنهاء المجموعات وتوليد خروج المغلوب تلقائياً
+  </button>
+)}
           <button onClick={handleCancelTournament} style={{ background: '#ef4444', flex: '1 1 200px' }}>
             ⚠️ تصفير وأرشفة النظام (موسم جديد)
           </button>
