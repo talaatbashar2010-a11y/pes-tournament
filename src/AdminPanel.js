@@ -111,7 +111,6 @@ export default function AdminPanel({ user, tournament }) {
     }
   };
   
-
   const handleCancelTournament = async () => {
     const confirmCancel = window.prompt('اكتب "تأكيد" لحذف جميع اللاعبين والمباريات وتصفير النظام وبدء موسم جديد:');
     if (confirmCancel !== 'تأكيد') return;
@@ -155,7 +154,20 @@ export default function AdminPanel({ user, tournament }) {
     }
   };
 
- const handleApprove = async (match) => {
+  const handleApprove = async (match) => {
+    // التحقق من نتيجة التعادل في خروج المغلوب قبل اعتماد النتيجة
+    if (match.stage === 'knockout') {
+      const s1 = Number(match.score1 || 0);
+      const s2 = Number(match.score2 || 0);
+      const p1 = Number(match.penalties1 || 0);
+      const p2 = Number(match.penalties2 || 0);
+
+      if (s1 === s2 && p1 === p2) {
+        toast.error("❌ لا يمكن اعتماد تعادل في خروج المغلوب! يرجى إدخال نتيجة ضربات الجزاء.");
+        return;
+      }
+    }
+
     const batch = writeBatch(db);
     const matchRef = doc(db, "matches", match.id);
     batch.set(matchRef, { status: 'completed' }, { merge: true });
@@ -166,16 +178,20 @@ export default function AdminPanel({ user, tournament }) {
 
     // 1. حساب النقاط لو المباراة في دور المجموعات
     if (match.stage === 'group' || !match.stage) {
-      const p1Ref = doc(db, "players", match.player1.uid);
-      const p2Ref = doc(db, "players", match.player2.uid);
+      const p1Id = match.player1.uid || match.player1.id;
+      const p2Id = match.player2.uid || match.player2.id;
+      
+      const p1Ref = doc(db, "players", p1Id);
+      const p2Ref = doc(db, "players", p2Id);
+      
       let p1Points = match.score1 > match.score2 ? 3 : match.score1 === match.score2 ? 1 : 0;
       let p2Points = match.score2 > match.score1 ? 3 : match.score1 === match.score2 ? 1 : 0;
       
-      const p1Data = players.find(p => p.uid === match.player1.uid);
-      const p2Data = players.find(p => p.uid === match.player2.uid);
+      const p1Data = players.find(p => p.uid === p1Id || p.id === p1Id) || match.player1;
+      const p2Data = players.find(p => p.uid === p2Id || p.id === p2Id) || match.player2;
       
-      batch.set(p1Ref, { points: (p1Data.points || 0) + p1Points, goalsFor: (p1Data.goalsFor || 0) + match.score1, goalsAgainst: (p1Data.goalsAgainst || 0) + match.score2, matchesPlayed: (p1Data.matchesPlayed || 0) + 1 }, { merge: true });
-      batch.set(p2Ref, { points: (p2Data.points || 0) + p2Points, goalsFor: (p2Data.goalsFor || 0) + match.score2, goalsAgainst: (p2Data.goalsAgainst || 0) + match.score1, matchesPlayed: (p2Data.matchesPlayed || 0) + 1 }, { merge: true });
+      batch.set(p1Ref, { points: (p1Data.points || 0) + p1Points, goalsFor: (p1Data.goalsFor || 0) + Number(match.score1), goalsAgainst: (p1Data.goalsAgainst || 0) + Number(match.score2), matchesPlayed: (p1Data.matchesPlayed || 0) + 1 }, { merge: true });
+      batch.set(p2Ref, { points: (p2Data.points || 0) + p2Points, goalsFor: (p2Data.goalsFor || 0) + Number(match.score2), goalsAgainst: (p2Data.goalsAgainst || 0) + Number(match.score1), matchesPlayed: (p2Data.matchesPlayed || 0) + 1 }, { merge: true });
     }
 
     // 2. الترقي الآلي لو المباراة في خروج المغلوب
@@ -348,7 +364,6 @@ export default function AdminPanel({ user, tournament }) {
 const getGroupTopTwo = (groupName) => {
   const groupPlayers = players.filter(p => p.group === groupName);
   
-  // ترتيب اللاعبين تنازلياً: النقاط أولاً، ثم فارق الأهداف، ثم الأهداف المسجلة
   const sorted = groupPlayers.sort((a, b) => {
     const pointsDiff = (b.points || 0) - (a.points || 0);
     if (pointsDiff !== 0) return pointsDiff;
@@ -369,7 +384,6 @@ const getGroupTopTwo = (groupName) => {
 
 // 2. دالة توليد مباريات الأدوار الإقصائية وتوزيع اللاعبين ديناميكياً
 const startKnockoutStage = async () => {
-  // تحديد المجموعات الفعلية التي تحتوي على لاعبين مسجلين
   const activeGroups = [...new Set(players.filter(p => p.group).map(p => p.group))].sort();
   
   if (activeGroups.length === 0) {
@@ -378,7 +392,6 @@ const startKnockoutStage = async () => {
 
   const qualified = {};
 
-  // استخراج المتأهلين من المجموعات النشطة فقط
   for (const g of activeGroups) {
     const { first, second } = getGroupTopTwo(g);
     if (!first || !second) {
@@ -391,7 +404,6 @@ const startKnockoutStage = async () => {
   const batch = writeBatch(db);
   let matchups = [];
 
-  // سيناريو مجموعتين فقط (مثال: A و B) -> تأهل مباشر إلى نصف النهائي
   if (activeGroups.length === 2) {
     const [g1, g2] = activeGroups;
     matchups = [
@@ -399,7 +411,6 @@ const startKnockoutStage = async () => {
       { id: 'S2', p1: qualified[g2].first, p2: qualified[g1].second, next: 'Final', round: 'نصف النهائي' }
     ];
   } 
-  // سيناريو 4 مجموعات (A, B, C, D) -> ربع النهائي التقليدي
   else if (activeGroups.length === 4) {
     const [g1, g2, g3, g4] = activeGroups;
     matchups = [
@@ -413,14 +424,14 @@ const startKnockoutStage = async () => {
     return toast.error("النظام يدعم حالياً إما مجموعتين (نصف نهائي مباشر) أو 4 مجموعات لضمان توازن شجرة الأدوار.");
   }
 
-  // إضافة مباريات الأدوار الإقصائية إلى الـ Batch
+  // التعديل الهام تم هنا: تمرير الكائن بالكامل لتجنب مشاكل العرض أو الـ uid المفقود
   matchups.forEach(m => {
     const matchRef = doc(collection(db, "matches"));
     batch.set(matchRef, {
       matchId: m.id,
       nextMatchId: m.next,
-      player1: { uid: m.p1.uid, realName: m.p1.realName },
-      player2: { uid: m.p2.uid, realName: m.p2.realName },
+      player1: m.p1, 
+      player2: m.p2,
       stage: 'knockout',
       round: m.round,
       status: 'scheduled',
@@ -432,7 +443,6 @@ const startKnockoutStage = async () => {
     });
   });
 
-  // تحديث حالة البطولة العامة إلى 'knockout' لتظهر المباريات فوراً في الصفحة
   const tourRef = doc(db, "settings", "current_tournament");
   batch.update(tourRef, { status: 'knockout' });
 
@@ -451,18 +461,17 @@ const advanceWinner = async (completedMatch, winner, loser) => {
   const batch = writeBatch(db);
 
   if (completedMatch.round === 'ربع النهائي') {
-    const nextMatchId = completedMatch.nextMatchId; // S1 أو S2
+    const nextMatchId = completedMatch.nextMatchId; 
     const q = query(collection(db, "matches"), where("matchId", "==", nextMatchId));
     const snap = await getDocs(q);
 
     if (snap.empty) {
-      // الفائز الأول يصل -> ننشئ المباراة ونضعه كلاعب أول
       const newMatchRef = doc(collection(db, "matches"));
       batch.set(newMatchRef, {
         matchId: nextMatchId,
         nextMatchId: 'Final',
         player1: winner,
-        player2: { uid: 'pending', realName: 'في انتظار الطرف الثاني...' },
+        player2: { id: 'pending', realName: 'في انتظار الطرف الثاني...' },
         stage: 'knockout',
         round: 'نصف النهائي',
         status: 'scheduled',
@@ -470,7 +479,6 @@ const advanceWinner = async (completedMatch, winner, loser) => {
         score2: null,
       });
     } else {
-      // الفائز الثاني يصل -> نحدث المباراة ونضعه كلاعب ثانٍ
       const matchDoc = snap.docs[0];
       batch.update(doc(db, "matches", matchDoc.id), {
         player2: winner
@@ -479,7 +487,6 @@ const advanceWinner = async (completedMatch, winner, loser) => {
   }
 
   else if (completedMatch.round === 'نصف النهائي') {
-    // 1. ترقية الفائز إلى النهائي (Final)
     const finalQ = query(collection(db, "matches"), where("matchId", "==", "Final"));
     const finalSnap = await getDocs(finalQ);
 
@@ -488,7 +495,7 @@ const advanceWinner = async (completedMatch, winner, loser) => {
       batch.set(newFinalRef, {
         matchId: 'Final',
         player1: winner,
-        player2: { uid: 'pending', realName: 'في انتظار الطرف الثاني...' },
+        player2: { id: 'pending', realName: 'في انتظار الطرف الثاني...' },
         stage: 'knockout',
         round: 'النهائي',
         status: 'scheduled',
@@ -502,7 +509,6 @@ const advanceWinner = async (completedMatch, winner, loser) => {
       });
     }
 
-    // 2. ترقية الخاسر إلى مباراة تحديد المركز الثالث (ThirdPlace)
     const thirdQ = query(collection(db, "matches"), where("matchId", "==", "ThirdPlace"));
     const thirdSnap = await getDocs(thirdQ);
 
@@ -511,7 +517,7 @@ const advanceWinner = async (completedMatch, winner, loser) => {
       batch.set(newThirdRef, {
         matchId: 'ThirdPlace',
         player1: loser,
-        player2: { uid: 'pending', realName: 'في انتظار الطرف الثاني...' },
+        player2: { id: 'pending', realName: 'في انتظار الطرف الثاني...' },
         stage: 'knockout',
         round: 'تحديد المركز الثالث',
         status: 'scheduled',
@@ -527,7 +533,6 @@ const advanceWinner = async (completedMatch, winner, loser) => {
   }
 
   else if (completedMatch.round === 'النهائي') {
-    // تسجيل البطل والوصيف رسمياً في إعدادات البطولة
     const winnersRef = doc(db, "settings", "official_winners");
     batch.set(winnersRef, {
       champion: winner,
@@ -536,7 +541,6 @@ const advanceWinner = async (completedMatch, winner, loser) => {
   }
 
   else if (completedMatch.round === 'تحديد المركز الثالث') {
-    // تسجيل صاحب المركز الثالث
     const winnersRef = doc(db, "settings", "official_winners");
     batch.set(winnersRef, {
       thirdPlace: winner
@@ -548,18 +552,21 @@ const advanceWinner = async (completedMatch, winner, loser) => {
 
   return (
     <div>
-    <div className="card" style={{ borderTop: '4px solid var(--secondary-color)', textAlign: 'center', padding: '20px' }}>
-  <h2>🏆 إطلاق أدوار خروج المغلوب الرسمية</h2>
-  <p style={{ fontSize: '13px', color: '#94a3b8', marginBottom: '15px' }}>
-    تأكد من انتهاء كافة مباريات المجموعات قبل الضغط على الزر لتوزيع المتأهلين بشكل صحيح.
-  </p>
-  <button 
-    onClick={startKnockoutStage} 
-    style={{ background: 'var(--secondary-color)', color: 'white', fontWeight: 'bold', padding: '12px 24px', borderRadius: '8px' }}
-  >
-    🔥 توليد ربع النهائي وتوزيع المسارات تلقائياً
-  </button>
-</div>
+    {/* التعديل: إخفاء كارت توليد المباريات إذا كنا في مرحلة خروج المغلوب لتجنب التكرار والتخريب */}
+    {tournament?.status !== 'knockout' && (
+      <div className="card" style={{ borderTop: '4px solid var(--secondary-color)', textAlign: 'center', padding: '20px' }}>
+        <h2>🏆 إطلاق أدوار خروج المغلوب الرسمية</h2>
+        <p style={{ fontSize: '13px', color: '#94a3b8', marginBottom: '15px' }}>
+          تأكد من انتهاء كافة مباريات المجموعات قبل الضغط على الزر لتوزيع المتأهلين بشكل صحيح.
+        </p>
+        <button 
+          onClick={startKnockoutStage} 
+          style={{ background: 'var(--secondary-color)', color: 'white', fontWeight: 'bold', padding: '12px 24px', borderRadius: '8px' }}
+        >
+          🔥 توليد ربع النهائي وتوزيع المسارات تلقائياً
+        </button>
+      </div>
+    )}
 
     <div className="card" style={{ borderTop: '4px solid #25D366' }}>
         <h2>📞 إعدادات التواصل (صفحة عنا)</h2>
@@ -612,11 +619,20 @@ const advanceWinner = async (completedMatch, winner, loser) => {
              </button>
            </>
           )}
-        {tournament?.status === 'groups' && (
-  <button onClick={startKnockoutStage} style={{ background: '#f59e0b', flex: '1 1 200px' }}>
-    ⚔️ إنهاء المجموعات وتوليد خروج المغلوب تلقائياً
-  </button>
-)}
+
+          {tournament?.status === 'groups' && (
+            <button onClick={startKnockoutStage} style={{ background: '#f59e0b', flex: '1 1 200px' }}>
+              ⚔️ إنهاء المجموعات وتوليد خروج المغلوب تلقائياً
+            </button>
+          )}
+
+          {/* التعديل: إظهار رسالة واضحة للمدير توضح حالة البطولة عند الدخول في مرحلة خروج المغلوب */}
+          {tournament?.status === 'knockout' && (
+            <div style={{ flex: '1 1 100%', textAlign: 'center', background: '#ecfdf5', color: '#10b981', padding: '15px', borderRadius: '8px', border: '1px solid #10b981', fontWeight: 'bold' }}>
+              ✅ البطولة الآن في مرحلة خروج المغلوب الحاسمة. تابع النتائج وقم باعتمادها من الأسفل!
+            </div>
+          )}
+
           <button onClick={handleCancelTournament} style={{ background: '#ef4444', flex: '1 1 200px' }}>
             ⚠️ تصفير وأرشفة النظام (موسم جديد)
           </button>
