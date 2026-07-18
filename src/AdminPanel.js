@@ -718,6 +718,7 @@ const advanceWinner = async (completedMatch, winner, loser) => {
              <option value="دور الـ 16">دور الـ 16</option>
              <option value="ربع النهائي">ربع النهائي</option>
              <option value="نصف النهائي">نصف النهائي</option>
+             <option value="تحديد المركز الثالث">تحديد المركز الثالث</option>
              <option value="النهائي">النهائي</option>
           </select>
           <button type="submit" style={{ background: '#6366f1', flex: '1 1 100%' }}>

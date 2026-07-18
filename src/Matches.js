@@ -651,7 +651,7 @@ useEffect(() => {
 
           <h2>🌳 شجرة الأدوار الإقصائية المترابطة</h2>
           <div style={{ display: 'flex', gap: '25px', overflowX: 'auto', padding: '20px 5px', alignItems: 'center', direction: 'rtl' }}>
-            {['دور الـ 16', 'ربع النهائي', 'نصف النهائي', 'النهائي'].map((roundName, roundIdx) => {
+            {['دور الـ 16', 'ربع النهائي', 'نصف النهائي', 'تحديد المركز الثالث','النهائي'].map((roundName, roundIdx) => {
               const roundMatches = knockoutMatches.filter(m => m.round === roundName);
               if (roundMatches.length === 0) return null;
               return (
